@@ -45,8 +45,8 @@ Das **Schweizer System** löst genau die Schwäche, die das Rundenturnier (Stüc
 K.-o.-System (Stück 2) nicht ganz auflösen: eine **feste, kleine Rundenzahl**, bei der trotzdem (fast) alle
 Teilnehmer viele Partien spielen. Diese Demo baut den Paarungsalgorithmus **nach dem echten FIDE-Regelwerk**
 (C.04.3, "Dutch System") nach - alle 21 Kriterien (C1-C21), Farbzuteilung, Freilos-Regeln - und prüft ihn direkt
-gegen [bbpPairings](https://github.com/BieremaBoyzProgramming/bbpPairings), die offizielle, FIDE-anerkannte
-Referenz-Engine. In der Seitenleiste lässt sich zwischen zwei Paarungs-Engines umschalten - Schritt-für-Schritt
+gegen [bbpPairings](https://github.com/BieremaBoyzProgramming/bbpPairings), ein quelloffenes Paarungsprogramm
+(in der FIDE-Liste anerkannter Turnierprogramme steht es als Paarungskern von SwissSys). In der Seitenleiste lässt sich zwischen zwei Paarungs-Engines umschalten - Schritt-für-Schritt
 erklärbar nach dem Regeltext, oder exakt nach bbpPairings' eigenem Mechanismus (siehe "Wie genau ist die
 Nachbildung wirklich?" unten für den Unterschied). Wer neu im Thema ist, öffnet zuerst „💬 In einfachen Worten“.
 """
@@ -58,7 +58,7 @@ with st.expander("💬 In einfachen Worten"):
         """
 Bei vielen Spielern und wenigen Terminen kann nicht jeder gegen jeden spielen. Das Schweizer System löst deshalb in jeder Runde Spieler mit ähnlichem Punktestand gegeneinander aus: Wer gewinnt, trifft auf andere Gewinner, wer verliert, auf andere Verlierer. Dazu kommen feste Regeln: Zwei Spieler treffen nie zweimal aufeinander, die Farben wechseln möglichst ab, und bei einer ungeraden Zahl bekommt einer spielfrei, nie zweimal derselbe.
 
-Die Demo lost zwei Wege aus, einen, der dem Regeltext Schritt für Schritt folgt, und einen, der das offizielle Referenzprogramm nachbaut. Beide wurden in Testläufen mit diesem Programm verglichen. Zusätzlich lässt sich die Baku-Beschleunigung zuschalten, bei der die obere Hälfte der Setzliste in den ersten Runden gedachte Zusatzpunkte bekommt.
+Die Demo lost auf zwei Wegen aus: Einer folgt dem Regeltext Schritt für Schritt, der andere baut das Paarungsprogramm bbpPairings nach. Beide wurden in Testläufen mit diesem Programm verglichen. Zusätzlich lässt sich die Baku-Beschleunigung zuschalten, bei der die obere Hälfte der Setzliste in den ersten Runden gedachte Zusatzpunkte bekommt.
 
 [Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/schweizer-system-erklaert.html)
         """
@@ -68,7 +68,7 @@ st.caption(
     "Anders als die Fall-Demos im Portfolio, die an einem Anwendungsfall mehrere Verfahren vergleichen, zeigt "
     "diese Demo - drittes Stück der Turnierplanung-Linie der \"Konzepte\"-Reihe - **ein** Verfahren "
     "an einem wachsenden Beispiel: die absoluten Kriterien (C1-C3) gelten hier IMMER exakt, die Feinheiten der "
-    "Qualitätskriterien (C6-C21) stimmen auf allen gemessenen Stichproben mit der echten Referenz-Engine überein "
+    "Qualitätskriterien (C6-C21) stimmen auf allen gemessenen Stichproben mit der Referenz-Engine bbpPairings überein "
     "(endliche Stichproben, kein Beweis; die Übereinstimmungsrate steht unten, ehrlich gemessen, nicht behauptet)."
 )
 
@@ -173,7 +173,7 @@ st.markdown(
 **Ehrlich gemessen, nicht behauptet**: die absoluten Kriterien (C1-C3, "zwei Spieler treffen nie zweimal
 aufeinander" usw.) gelten in **beiden** Modi **beweisbar immer** - eine verbotene Paarung wird nie als
 Kandidat gebildet. Für die *Qualitätskriterien* (C6-C21, z. B. "wer floatet, wenn eine Bracket nicht
-aufgeht") wurde jede Engine direkt gegen **bbpPairings** (die offizielle, FIDE-anerkannte Referenz-Engine)
+aufgeht") wurde jede Engine direkt gegen **bbpPairings** (hier die Referenz-Engine)
 auf tausenden zufälligen Testrunden geprüft - die beiden Modi liegen hier bewusst unterschiedlich, s. u.:
 """
 )
@@ -189,7 +189,11 @@ die Paarungen und Farben ([C10]-[C21]) unter den Paarungen, die zu derselben Men
 Referenz-Engine war kein Tie-Break-Problem, sondern eine Reihe von Umsetzungsfehlern: eine Suchbreiten-Grenze, eine zu
 strenge Stufenfolge, ein C8, das zu tief schaute, Tauschreihenfolgen nach Rängen statt nach Bracket-Folgenummern und
 eine falsche Bewertung ungepaarter MDPs. Auf allen gemessenen Stichproben stimmt dieser Modus jetzt mit bbpPairings
-überein - und bleibt trotzdem Schritt für Schritt nachvollziehbar, anders als der bbpPairings-treue Modus."""
+überein - und bleibt trotzdem Schritt für Schritt nachvollziehbar, anders als der bbpPairings-treue Modus.
+
+**Wo dieser Modus nicht dem Wortlaut folgt:** [C9] wird zusammen mit [C5] entschieden, also schon vor [C6]; [C10] und [C11] zählen nur
+Spitzenreiter, nicht deren Gegner; [C13] zählt auch nicht erfüllte absolute Präferenzen. In Blöcken mit Absteigern entscheiden bei Gleichstand
+in [C10]-[C21] zwei Hilfsregeln, die nicht im Regeltext stehen (nach Art. 3.8.1 gewänne der zuerst erzeugte Kandidat)."""
     )
 else:
     mc1.metric("Exakte Übereinstimmung (Qualitätskriterien)", "100 %", help="Gemessen an zufälligen Mehrrundenturnieren, 4-16 Spieler, 1-4 Runden (1430 Vergleiche) UND einer bewusst härteren Stichprobe (6-19 Spieler, bis 6 Runden, 1994 Vergleiche) - beide exakt 100 %. Auch auf größeren Feldern (8-31 Spieler, 5-9 Runden; 574 von bbpPairings fortgeführte Runden, mit Beschleunigung 576) stimmen Paarung, Freilos und Farben in jeder Runde überein. Siehe README für die vollständige Methodik.")

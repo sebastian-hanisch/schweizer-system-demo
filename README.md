@@ -7,8 +7,8 @@ Operations Research und Machine Learning". Ein Rundenturnier (Stück 1) braucht 
 (Stück 2) opfert dafür fast alle Spieler nach einer Niederlage. Das **Schweizer System** löst beides: eine feste,
 kleine Rundenzahl, bei der (fast) alle Teilnehmer viele Partien spielen. Diese Demo baut den Paarungsalgorithmus
 **nach dem echten FIDE-Regelwerk** (C.04.3, "Dutch System") nach – alle 21 Kriterien, Farbzuteilung, Freilos-
-Regeln – und prüft ihn direkt gegen [bbpPairings](https://github.com/BieremaBoyzProgramming/bbpPairings), die
-offizielle, FIDE-anerkannte Referenz-Engine.
+Regeln – und prüft ihn direkt gegen [bbpPairings](https://github.com/BieremaBoyzProgramming/bbpPairings), ein
+quelloffenes Paarungsprogramm (in der FIDE-Liste anerkannter Turnierprogramme steht es als Paarungskern von SwissSys).
 
 ```
 Rundenturnier (Stück 1, gebaut+gepusht+deployed)
@@ -21,8 +21,8 @@ Rundenturnier (Stück 1, gebaut+gepusht+deployed)
 | Frage | Ergebnis |
 |---|---|
 | Gelten die absoluten Kriterien (C1-C3) immer? | ✅ **Beweisbar ja** – eine verbotene Paarung wird nie als Kandidat gebildet (`ss_compat.py`), kein separater Check nötig. |
-| Wird Runde 1 (frisches Feld) korrekt nachgebildet? | ✅ **100 %** – die "obere Hälfte gegen untere Hälfte"-Standardaufteilung (Art. 3.3.1, wörtlich aus dem Regeltext) stimmt exakt mit bbpPairings überein (verifiziert für 4–10 Spieler). |
-| Stimmen die zwei mitgelieferten bbpPairings-Testfixturen exakt? | ✅ `dutch_2025_C5` und `dutch_2025_C9` (echte FIDE-Testfälle) werden Zahl für Zahl reproduziert. |
+| Wird Runde 1 (frisches Feld) korrekt nachgebildet? | ✅ **100 %** – die "obere Hälfte gegen untere Hälfte"-Standardaufteilung (Art. 3.3.1, wörtlich aus dem Regeltext) stimmt exakt mit bbpPairings überein (verifiziert für 4, 5, 6, 7, 8 und 10 Spieler). |
+| Stimmen die zwei mitgelieferten bbpPairings-Testfixturen exakt? | ✅ `dutch_2025_C5` und `dutch_2025_C9` (Testfälle aus bbpPairings) werden Zahl für Zahl reproduziert. |
 | Wie genau sind die Qualitätskriterien (C6-C21) insgesamt? | ✅ **100 %** exakte Übereinstimmung mit bbpPairings in beiden Modi auf zufälligen Mehrrundenturnieren (4–16 Spieler, 1–4 Runden, 1430 von 1430 Vergleichen) und auf einer bewusst härteren Stichprobe (6–19 Spieler, bis 6 Runden, 1994 von 1994). Im Regeltext-Modus waren es vor den Korrekturen dieser Reihe ~99 % und ~97 %. Endliche Stichproben, kein Beweis. |
 | Wie genau auf größeren Feldern (8–31 Spieler, 5–9 Runden)? | ✅ **100 %** in beiden Modi: 574 von 574 Runden, mit Beschleunigung 576 von 576, jeweils Paarung, Freilos und Farben, gemessen auf Runden, die bbpPairings selbst fortführt, damit beide Seiten denselben Stand sehen. Im Regeltext-Modus waren es 94,4 % vor dieser Reihe von Korrekturen (siehe unten). |
 | Stimmt die Farbzuteilung (Art. 5.2) mit bbpPairings? | ✅ **Exakt**: 0 Abweichungen auf 5068 Paaren der Referenz. Davor 76 (1,5 %): Art. 5.2.3 war als „jeder wechselt zu seiner letzten Farbe“ umgesetzt statt als Vergleich der Historien (siehe unten). |
@@ -58,6 +58,9 @@ echten Punkten.
   jeder Runde mit übereinstimmender Paarung (`tests/test_colour.py`).
 
 ## Architektur (drei bewusste Kehrtwenden während des Baus)
+
+Dieser Abschnitt ist eine Chronik: die Zahlen und Grenzen darin sind Stände von damals. Der heutige Stand steht oben in der Tabelle und unter
+„Regeltext-Modus: zwei Phasen“.
 
 **Erste Fassung**: Score-Brackets **sequenziell** verarbeitet, mit einer rekursiven, aber nur auf Existenz
 prüfenden Vervollständigbarkeits-Probe für Downfloater – erfüllte alle absoluten Kriterien korrekt, traf aber
@@ -150,7 +153,7 @@ verdeckte):
     nicht mehr in [C8]) - eine ehrlich benannte, noch offene Grenze für eine künftige Vertiefung, aber
     unabhängig von der hier abgeschlossenen [C8]-Arbeit.
 
-**Fünfte Überarbeitung** (Vertiefung der ~2 %-Restlücke): der offizielle bbpPairings-C++-Quellcode
+**Fünfte Überarbeitung** (Vertiefung der ~2 %-Restlücke): der bbpPairings-C++-Quellcode
 (`src/swisssystems/dutch.cpp`, `src/matching/computer.h`) direkt gelesen, um zu verstehen, WIE die
 Referenz-Engine ihre eigenen C6-C21-Kriterien intern zu Kantengewichten kodiert. Ergebnis: die
 Restlücke ist tatsächlich EIN klar benennbares Phänomen - echte Gleichstände, bei denen C6, C7 und
@@ -269,7 +272,7 @@ weiterhin mit realen Kosten für `limbo` und eine frische `_transpositions`-Kons
 Erfolgs-Deckel `MAX_PAIRABLE_MDP_SETS` nie erreicht wurde. Gefixt mit einem zusätzlichen
 Budget-Check am Kopf derselben Schleife.
 
-**Verbliebene, ehrlich benannte Grenze**: ein kleiner Rest echter C6/C7/C10-C21-Gleichstände bleibt
+**Damals verbliebene Grenze:** ein kleiner Rest echter C6/C7/C10-C21-Gleichstände bleibt
 - mindestens ein untersuchter Fall (10 Spieler, Runde 5) zeigt, dass bbpPairings dort sogar eine
 LOKAL schlechtere Qualität wählt, was auf eine QUERWIRKUNG auf die Qualität der Restkette hindeutet
 (ähnlich [C8], aber über reine Existenz hinaus auf Qualität bezogen) - nicht durch eine einzelne
@@ -278,19 +281,7 @@ iterativem Neu-Löse-Mechanismus (versucht, siehe oben - GEMESSEN kein zusätzli
 Deckel-, MDP-Downfloat- und Kaskadentiefe-Fixes hinaus, auf DIESER Stichprobe). Zwei Sicherheitsanker
 (`_matching_fallback`, `_global_matching_fallback`) garantieren weiterhin [C1]-[C4] in jedem Fall.
 
-- **`ss_bracket.py`**: der eigentliche Suchkern – Transposition/Tausch-Aufzählung (Art. 4.2/4.3), MDP-Auswahl
-  für heterogene Brackets (Art. 3.7, 4.4) inklusive M1-Rückfall, liefert Kandidaten lazy in Prioritätsreihenfolge.
-- **`ss_quality.py`**: reine Bewertungsfunktionen für C10-C21 je Paar/Spieler – als kleine `int`-Tupel direkt
-  vergleichbar (kein Kodiertrick nötig).
-- **`ss_engine.py`**: verkettet die Brackets Score-absteigend (Art. 1.9.2), probiert Kandidaten per echter
-  Rekursion (Backtracking) statt Heuristik - inklusive [C8] (Art. 2.4.3), das per rekursivem Selbstaufruf
-  beliebig TIEF (nicht nur einen Schritt weit) nachprüft, ob die gesamte restliche Kette ohne Reduktion
-  durchlöst; ein geteilter Cache verhindert dabei kombinatorische Wiederholung. Teilt danach die Farbe zu
-  (`ss_colour.py`, Art. 5.2).
-- **`ss_blossom.py`**: übrig geblieben als reine, ungewichtete Kardinalitäts-Existenzprobe – kein gewichtetes
-  Matching mehr im Einsatz.
-
-**Verbliebene, ehrlich benannte Grenze**: [C8] schaute lange nur EINE Bracket voraus - das ist geschlossen
+**Zwischenstand zu [C8]:** [C8] schaute lange nur EINE Bracket voraus - das ist geschlossen
 (echte, beliebig tiefe Rekursion statt 1-Schritt-Schätzung). Der danach verbliebene Rest ist inzwischen (fünfte
 Überarbeitung, s. o.) aus bbpPairings' eigenem Quellcode heraus VERSTANDEN, nicht nur vermutet: echte
 Gleichstände zwischen mehreren, nach C6/C7/C10-C21 exakt gleich bewerteten Kandidaten, die die Referenz-Engine
@@ -301,7 +292,7 @@ meldet oder eine verbotene Paarung erzeugt: `_matching_fallback` (bipartite Kard
 und `_global_matching_fallback` (rundenweite Paarung als letzter Rettungsanker) - beide garantieren [C1]-[C4],
 nicht C6-C21-Optimalität, und greifen nach der aktuellen Messung nur noch in Ausnahmefällen.
 
-**Performance**: die tiefere [C8]-Rekursion machte die Suche zunächst pathologisch langsam für einzelne
+**Laufzeit damals:** die tiefere [C8]-Rekursion machte die Suche zunächst pathologisch langsam für einzelne
 Zufalls-Seeds (bis 44 s bei 32 Spielern/9 Runden) - nach Memoisierung, dem Fix an `_improve_bye_assignment` und dem
 Umstieg von `@property` auf `functools.cached_property` in `ss_model.Player` (s. o., fünfte Überarbeitung)
 liegt die gemessene Verteilung über 240 Stichproben (31-32 Spieler, 9 Runden) bei Median **~0,1 s**,
@@ -312,15 +303,13 @@ beobachteter Fall **~1,7 s** - für eine interaktive Demo weiterhin unproblemati
 
 ## Was diese Demo (ehrlich) zeigt und was nicht
 
-Die absoluten Kriterien (C1-C3) sind **konstruktiv garantiert**, nicht nur getestet. Die Qualitätskriterien
-(C6-C21) stimmen in ~99,5 % der gemessenen Fälle (99,5 % auf der Standard-, 97,5 % auf einer bewusst härteren
-Stichprobe) exakt mit der offiziellen Referenz-Engine überein – die gemessene Quote steht so in App und Tests,
-nicht schöngerechnet. Die verbliebene Lücke ist kein unerklärter Rest: der größere Anteil war eine reine
-Suchbreiten-Grenze (siebte Runde, s. o. - behoben durch großzügigere Deckel), der Rest sind
-Gleichstände, ein aus bbpPairings' eigenem Quellcode verstandenes Phänomen (C6-C21-Gleichstände,
-die ihr eigenes iteratives Neu-Lösen bräuchten, um IMMER exakt zu treffen - ein voller Portierungsversuch brachte hier GEMESSEN keinen
-zusätzlichen Gewinn, siehe oben) - offen benannt statt verschwiegen, mit einer messbar hilfreichen, aber
-bewusst als Heuristik (nicht als hergeleitete Regel) gekennzeichneten Teillösung.
+Die absoluten Kriterien (C1-C3) sind **konstruktiv garantiert**, nicht nur getestet. Die Qualitätskriterien (C6-C21) stimmen auf den gemessenen
+Stichproben (1430 + 1994 Runden auf kleinen, 574 + 576 auf größeren Feldern) in beiden Modi zu 100 % mit bbpPairings überein; das ist kein Beweis.
+
+**Wo der Regeltext-Modus nicht dem Wortlaut folgt:** [C9] wird zusammen mit [C5] entschieden, also schon vor [C6]; [C10] und [C11] zählen nur
+Spitzenreiter, nicht deren Gegner; [C13] zählt auch nicht erfüllte absolute Präferenzen. In Blöcken mit Absteigern entscheiden bei Gleichstand in
+[C10]-[C21] zwei Hilfsregeln (`_mdp_downfloat_bias`, `_exchange_cost` in `ss_bracket.py`), die nicht im Regeltext stehen (nach Art. 3.8.1 gewänne
+der zuerst erzeugte Kandidat). Findet die Rundenlösung nichts, paart ein Rettungsanker nur nach [C1]-[C3], ohne [C5]-[C21].
 
 ## Regeltext-Modus: zwei Phasen für [C5]-[C9] und [C10]-[C21]
 
@@ -377,13 +366,12 @@ Der Aufbau der Kandidatenliste je Zustand war das Teure, nicht die Auswahl selbs
 
 **Geprüft** ist `ss_chain.py` unabhängig: `tests/test_chain.py` zählt auf kleinen Zufallsständen **alle** gültigen
 vollständigen Runden auf und verlangt, dass `solve_round` genau eine mit dem kleinsten (Freilos-Schlüssel, [C6]/[C7] des
-ersten Blocks, [C6]/[C7] des zweiten Blocks) liefert. Zwei gezielte Störungen (C8-Vergleich aus, keine Reduktion im ersten
-Block) lassen ihn scheitern. Dazu zehn Regressionsfälle gegen bbpPairings in `tests/test_acceleration.py`, vier davon
+ersten Blocks, [C6]/[C7] des zweiten Blocks) liefert. Dazu zehn Regressionsfälle gegen bbpPairings in `tests/test_acceleration.py`, drei davon
 mit Baku-Beschleunigung.
 
 **Grenze der Aussage**: „100 %“ heißt 100 % auf diesen Stichproben (1430 + 1994 Runden auf kleinen, 574 + 576 auf größeren
 Feldern), nicht „bewiesen gleich“. Andere Feldgrößen, Rundenzahlen oder Ergebnisverteilungen können weitere Abweichungen
-zeigen. Mutationstest und `text_lint` sind für diese Reihe nicht gelaufen.
+zeigen.
 
 ## Modell und Verfahren
 
@@ -407,8 +395,8 @@ zeigen. Mutationstest und `text_lint` sind für diese Reihe nicht gelaufen.
 - **Eigenschaftstests** über viele Zufallsturniere: C1 nie verletzt (gegen volle Historie), C2 nie zweimal
   Freilos, Rundenkardinalität immer korrekt, Determinismus.
 - **Oracle-Cross-Check** (`tests/test_oracle_bbppairings.py`, überspringt sich selbst ohne `BBPPAIRINGS_EXE`):
-  Runde 1 für mehrere Feldgrößen exakt, gemessene Gesamt-Übereinstimmungsrate (~98 %, s. o.) mit Sicherheitsmarge
-  geprüft.
+  Runde 1 für mehrere Feldgrößen exakt; die Gesamt-Übereinstimmung muss im Test mindestens 97 % erreichen (Marge
+  nach unten, gemessen wurden oben 100 %).
 - **Streamlit-Rauchtests** (`tests/test_app.py`).
 
 ## Dateistruktur

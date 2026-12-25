@@ -14,8 +14,7 @@ exakte Parität. Deutlich über `ss_engine.py`s Stand, weil dieses Modul bbpPair
 Mechanismus abbildet (ein einziges, rundenweit fortgeführtes Matching-Objekt) statt eines
 nachträglich aufgesetzten Tie-Breaks auf einer strukturell anderen (bracket-für-bracket-rekursiven)
 Architektur - siehe Moduldoku von `ss_matching_engine.py`/`ss_bbp_tiebreak.py` für die Chronologie.
-NICHT in `app.py` verdrahtet (bewusste Nutzerentscheidung, siehe Plan) - dieser Test ist die einzige
-laufende Verifikation."""
+Die App bietet den Modus als zweite, wählbare Engine an."""
 
 from __future__ import annotations
 

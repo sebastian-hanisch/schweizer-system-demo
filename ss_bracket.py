@@ -243,7 +243,7 @@ def _yield_sorted(
 
     Ein zweiter Tie-Break (`_downfloat_cascade_depth_bias`: bevorzuge den Downfloater, der die nächste Bracket
     noch erreicht) war ein Ersatz für ein fehlendes [C8] und ist entfernt: [C8] entscheidet jetzt in
-    `ss_chain.py` über die ganze Restkette, und der Tie-Break lag danach bei exakt gleich guten Kandidaten
+    `ss_chain.py` (nach dem folgenden Block), und der Tie-Break lag danach bei exakt gleich guten Kandidaten
     gegen bbpPairings falsch (ohne ihn 565 statt 561 und 563 statt 562 übereinstimmende Runden von 574/576).
 
     Nutzt `itertools.groupby` statt einer handgeschriebenen Gruppierungsschleife: `collected` ist hier bereits

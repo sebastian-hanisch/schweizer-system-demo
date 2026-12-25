@@ -1,5 +1,5 @@
-"""NUR FÜR TESTS: TRF-Schreiber + Aufruf der vendorten `bbpPairings`-Programmdatei (offizielle
-FIDE-anerkannte Referenz-Engine) + Ausgabe-Parser. Wird nie von `app.py`/`ss_engine.py` importiert.
+"""NUR FÜR TESTS: TRF-Schreiber + Aufruf der vendorten `bbpPairings`-Programmdatei (quelloffenes
+Paarungsprogramm, hier die Referenz) + Ausgabe-Parser. Wird nie von `app.py`/`ss_engine.py` importiert.
 
 Das TRF-Spaltenformat wurde NICHT aus der Spezifikation abgetippt, sondern direkt aus den
 mitgelieferten bbpPairings-Testfixturen (`test/tests/dutch_2025_C5.input` etc.) durch Byte-Position

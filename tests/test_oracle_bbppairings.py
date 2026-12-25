@@ -1,4 +1,4 @@
-"""Cross-Check gegen die echte, FIDE-anerkannte Referenz-Engine bbpPairings.
+"""Cross-Check gegen die Referenz-Engine bbpPairings.
 
 Läuft nur, wenn `BBPPAIRINGS_EXE` auf eine lauffähige Programmdatei zeigt (lokal: die
 heruntergeladene Windows-.exe; CI: das Linux-x86_64-Release, s. .github/workflows/tests.yml) -

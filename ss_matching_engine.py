@@ -1,10 +1,10 @@
 """bbpPairings' EIGENER Algorithmus, treu portiert: EIN einziges gewichtetes Matching-Objekt über die
 GESAMTE Runde (alle Spieler, nicht nur eine Bracket), bracket-für-bracket mit inkrementell angepassten
 Kantengewichten weitergelöst (`dutch.cpp:645-1690`, vollständig gelesen aus dem geklonten Quellcode,
-s. `project_turnierplanung_dag_scoping.md`). EIGENSTÄNDIGES, PARALLELES Modul - NICHT in `ss_engine.py`/
-`ss_bracket.py`/`app.py` verdrahtet (bewusste Nutzerentscheidung): die dort implementierte, wörtlich am
-FIDE-Regeltext orientierte Bracket-für-Bracket-Suche bleibt unangetastet die Basis der Demo/App. Dieses
-Modul existiert, um bbpPairings' TATSÄCHLICHEN Mechanismus unabhängig gegen `bbpPairings.exe` zu verifizieren
+s. `project_turnierplanung_dag_scoping.md`). EIGENSTÄNDIGES, PARALLELES Modul: `ss_engine.py`/
+`ss_bracket.py` nutzen es nicht, die App bietet es über `ss_scenario.py` als zweiten, wählbaren Modus an. Die
+wörtlich am FIDE-Regeltext orientierte Bracket-für-Bracket-Suche bleibt der Standard der Demo. Dieses
+Modul entstand, um bbpPairings' TATSÄCHLICHEN Mechanismus unabhängig gegen `bbpPairings.exe` zu verifizieren
 - Grund: mehrere Sitzungs-Versuche, den Restgleichstand (~0,5-2,5 % gegen `bbpPairings.exe`) per Tie-Break
 auf der bestehenden Architektur zu schließen, scheiterten NACHWEISLICH (siehe `ss_bbp_tiebreak.py`s
 Moduldoku, Nachmessung 2026-09-29) - bbpPairings' "Paare/Scores in der nächsten Bracket"-Priorität ist kein

@@ -9,8 +9,8 @@ unter den Paarungen, die zu derselben Downfloater-Menge führen.
 werden die möglichen Mengen der aus diesem Block herausfallenden Spieler nach ([C6] Zahl, [C7] Scores absteigend)
 sortiert und der Reihe nach geprüft: lässt sich der Rest des Blocks perfekt paaren (billiger Matching-Test, keine
 Kandidatenliste), und wie gut wird dann der Rest der Runde (rekursiv, gemerkt)? Die erste ([C6]/[C7]-)Gruppe mit
-mindestens einer tragfähigen Menge gewinnt, und darin die Mengen mit dem besten Rest-Profil - das ist [C8], über
-die GANZE Restkette statt nur über den nächsten Block.
+mindestens einer tragfähigen Menge gewinnt, und darin die Mengen mit dem besten [C6]/[C7]-Schlüssel des FOLGENDEN
+Blocks - das ist [C8]; tiefere Blöcke zählen nur für die Lösbarkeit.
 
 **Phase 2 (`_Chain.solve`)**: entlang der gewählten Kette wird je Block der Kandidatenstrom der Bracket-Suche
 (`ss_bracket.solve_bracket`, sortiert nach C10-C21) gelesen, und der erste Kandidat, dessen Downfloater-Menge zu
